@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "dev-topology",
+  "name": "@name",
+  "icon": "dashboard",
+  "description": "@description",
+  "keywords": "dev topology port process localhost architecture map server docker database api 端口 拓扑 本地服务 进程 架构",
+  "kind": "third-party",
+  "trust": "full",
+  "version": "0.1.0",
+  "min_ihub": "0.1.0",
+  "license": "MIT",
+  "enable": {
+    "default": true
+  },
+  "faces": {
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/api/dev-topology/snapshot",
+        "handler": "_route_snapshot",
+        "params": [
+          {
+            "name": "include_system",
+            "type": "int",
+            "required": false,
+            "default": 0,
+            "help": "@param.include_system"
+          },
+          {
+            "name": "refresh",
+            "type": "int",
+            "required": false,
+            "default": 0,
+            "help": "@param.refresh"
+          }
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/api/dev-topology/inspect",
+        "handler": "_route_inspect",
+        "params": [
+          {
+            "name": "node_id",
+            "type": "str",
+            "required": true,
+            "help": "@param.node_id"
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/api/dev-topology/action",
+        "handler": "_route_action"
+      },
+      {
+        "method": "GET",
+        "path": "/api/dev-topology/assets/{name}",
+        "handler": "_route_asset",
+        "params": []
+      }
+    ],
+    "mcp": [
+      {
+        "name": "dev_topology_snapshot",
+        "description": "@mcp.snapshot",
+        "handler": "mcp_snapshot",
+        "params": [
+          {
+            "name": "include_system",
+            "type": "int",
+            "required": false,
+            "default": 0,
+            "help": "@param.include_system"
+          }
+        ]
+      },
+      {
+        "name": "dev_topology_port",
+        "description": "@mcp.port",
+        "handler": "mcp_port",
+        "params": [
+          {
+            "name": "port",
+            "type": "int",
+            "required": true,
+            "help": "@param.port"
+          }
+        ]
+      }
+    ],
+    "cli": {
+      "command": "dev-topology",
+      "help": "@cli.help",
+      "subcommands": [
+        {
+          "name": "status",
+          "implicit": true,
+          "help": "@cli.status",
+          "handler": "_cli_status",
+          "params": [
+            {
+              "name": "include_system",
+              "type": "int",
+              "required": false,
+              "default": 0,
+              "help": "@param.include_system"
+            }
+          ]
+        },
+        {
+          "name": "ports",
+          "help": "@cli.ports",
+          "handler": "_cli_ports",
+          "params": [
+            {
+              "name": "include_system",
+              "type": "int",
+              "required": false,
+              "default": 0,
+              "help": "@param.include_system"
+            }
+          ]
+        },
+        {
+          "name": "port",
+          "help": "@cli.port",
+          "handler": "_cli_port",
+          "params": [
+            {
+              "name": "port",
+              "type": "int",
+              "required": true,
+              "help": "@param.port"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "presentation": {
+    "launcher": true,
+    "panel": "panel/index.html"
+  }
+}
