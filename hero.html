@@ -1,0 +1,91 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  :root { color-scheme: dark light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2px 1px 0; color: #e8ecf1; background: transparent;
+    font: 12px/1.35 system-ui, -apple-system, "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
+    display: flex; flex-direction: column; height: 100vh; justify-content: space-between;
+  }
+  body.light { color: #111827; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .hero-num { font-size: 24px; font-weight: 600; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+  .hero-sub { font-size: 10.5px; color: #94a3b8; margin-left: 4px; }
+  body.light .hero-sub, body.light .meta, body.light .sub { color: #64748b; }
+  .pills { display: flex; gap: 6px; align-items: center; }
+  .chip { font-size: 10.5px; padding: 2px 7px; border-radius: 99px; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .chip.links { background: rgba(56,189,248,.16); color: #38bdf8; }
+  .chip.mem { background: rgba(167,139,250,.16); color: #c4b5fd; }
+  body.light .chip.links { color: #0284c7; background: rgba(2,132,199,.12); }
+  body.light .chip.mem { color: #6d28d9; background: rgba(124,58,237,.12); }
+  .list { display: flex; flex-direction: column; gap: 3px; overflow: hidden; margin-top: 4px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; white-space: nowrap; }
+  .left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; }
+  .dot.gateway { background: #f59e0b; }
+  .dot.frontend { background: #38bdf8; }
+  .dot.backend { background: #34d399; }
+  .dot.ai { background: #c084fc; }
+  .dot.data { background: #fb7185; }
+  .dot.system { background: #64748b; }
+  .name { overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .meta { font: 500 10.5px ui-monospace, Menlo, monospace; color: #94a3b8; flex: 0 0 auto; }
+  .sub { font-size: 11px; color: #94a3b8; }
+</style>
+<div class="top">
+  <div>
+    <span class="hero-num" id="vCount">0</span>
+    <span class="hero-sub" id="lSvc"></span>
+  </div>
+  <div class="pills">
+    <span class="chip links" id="vLinks">0</span>
+    <span class="chip mem" id="vMem">0 MB</span>
+  </div>
+</div>
+<div class="list" id="list"></div>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const paint = (msg) => {
+    const d = msg.data || {}
+    document.body.classList.toggle('light', msg.theme === 'light')
+    const L = d.labels || {}
+    $('vCount').textContent = String(d.services ?? 0)
+    $('lSvc').textContent = L.services || 'Services'
+    $('vLinks').textContent = `${d.edges ?? 0} ${L.links || 'Links'}`
+    $('vMem').textContent = `${Math.round(d.mem || 0)} MB`
+
+    const list = $('list')
+    list.innerHTML = ''
+    const items = Array.isArray(d.items) ? d.items : []
+    if (!items.length) {
+      const p = document.createElement('div')
+      p.className = 'sub'
+      p.textContent = L.empty || ''
+      list.append(p)
+      return
+    }
+    for (const it of items.slice(0, 4)) {
+      const row = document.createElement('div')
+      row.className = 'row'
+      const left = document.createElement('span')
+      left.className = 'left'
+      const dot = document.createElement('span')
+      dot.className = `dot ${it.tier || 'backend'}`
+      const nm = document.createElement('span')
+      nm.className = 'name'
+      nm.textContent = it.name || ''
+      left.append(dot, nm)
+      const mt = document.createElement('span')
+      mt.className = 'meta'
+      mt.textContent = `:${it.port}`
+      row.append(left, mt)
+      list.append(row)
+    }
+  }
+  addEventListener('message', (event) => {
+    const msg = event.data
+    if (!msg || msg.type !== 'ihub:cell') return
+    paint(msg)
+  })
+</script>

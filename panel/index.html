@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dev Topology</title>
+  <link rel="stylesheet" href="/api/dev-topology/assets/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="4" width="6" height="6" rx="1.5" />
+            <rect x="15" y="4" width="6" height="6" rx="1.5" />
+            <rect x="9" y="14" width="6" height="6" rx="1.5" />
+            <path d="M9 7h6M12 10v4" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="tTitle">Dev Topology</div>
+          <div class="brand-sub" id="tSubtitle">Live Local Service &amp; Port Architecture</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="pills" id="tierPills">
+          <button class="pill-btn active" data-tier="all"><span data-i18n="tier.all">All</span><span class="pill-count" id="cAll">0</span></button>
+          <button class="pill-btn" data-tier="gateway"><span data-i18n="tier.gateway">Gateway</span><span class="pill-count" id="cGw">0</span></button>
+          <button class="pill-btn" data-tier="frontend"><span data-i18n="tier.frontend">Frontend</span><span class="pill-count" id="cFe">0</span></button>
+          <button class="pill-btn" data-tier="backend"><span data-i18n="tier.backend">Backend</span><span class="pill-count" id="cBe">0</span></button>
+          <button class="pill-btn" data-tier="ai"><span data-i18n="tier.ai">AI</span><span class="pill-count" id="cAi">0</span></button>
+          <button class="pill-btn" data-tier="data"><span data-i18n="tier.data">Data</span><span class="pill-count" id="cData">0</span></button>
+        </div>
+
+        <div class="search-wrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="Port, service, project..." />
+        </div>
+
+        <div class="pills" id="viewSwitch">
+          <button class="pill-btn active" data-view="topology" data-i18n="view.topology">Topology</button>
+          <button class="pill-btn" data-view="ports" data-i18n="view.ports">Ports</button>
+        </div>
+
+        <button class="btn" id="btnSystemToggle" data-i18n="action.devOnly">Dev Only</button>
+
+        <button class="btn btn-active" id="btnLive">
+          <span class="live-dot"></span>
+          <span data-i18n="action.live">Live 5s</span>
+        </button>
+
+        <button class="btn btn-icon" id="btnRefresh" title="Refresh">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-head"><span data-i18n="kpi.services">Listening Services</span><span id="kSysHidden"></span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val accent" id="kServices">0</span>
+          <span class="kpi-sub" id="kTierBreakdown"></span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-head"><span data-i18n="kpi.links">Live Local Links</span><span data-i18n="kpi.tcpParent">TCP &amp; Process</span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val ok" id="kLinks">0</span>
+          <span class="kpi-sub" id="kLinkSub"></span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-head"><span data-i18n="kpi.exposed">LAN Exposed</span><span data-i18n="kpi.bindCheck">0.0.0.0 / *</span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val" id="kExposed">0</span>
+          <span class="kpi-sub" id="kExposedSub"></span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-head"><span data-i18n="kpi.memory">Dev Stack RAM</span><span id="kUpdated">—</span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val" id="kMem">0 MB</span>
+          <span class="kpi-sub" id="kMemSub"></span>
+        </div>
+      </div>
+    </section>
+
+    <main class="stage">
+      <div class="topo-wrap" id="topoWrap">
+        <canvas id="topoCanvas"></canvas>
+        <div class="topo-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:var(--gateway)"></span><span data-i18n="tier.gateway">Gateway</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--frontend)"></span><span data-i18n="tier.frontend">Frontend</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--backend)"></span><span data-i18n="tier.backend">Backend</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--ai)"></span><span data-i18n="tier.ai">AI</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--data)"></span><span data-i18n="tier.data">Data</span></span>
+        </div>
+        <div class="topo-tools">
+          <div class="topo-hint" data-i18n="topo.hint">Drag nodes to arrange · Click to inspect</div>
+          <button class="btn" id="btnResetLayout" data-i18n="action.resetLayout">Reset Layout</button>
+        </div>
+      </div>
+
+      <div class="ports-wrap hidden" id="portsWrap">
+        <table class="ports-table">
+          <thead>
+            <tr>
+              <th data-i18n="col.port">Port</th>
+              <th data-i18n="col.service">Service &amp; Project</th>
+              <th data-i18n="col.bind">Bind</th>
+              <th data-i18n="col.conns">Connections</th>
+              <th data-i18n="col.resources">RAM / CPU</th>
+              <th data-i18n="col.uptime">Uptime</th>
+              <th data-i18n="col.actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="portsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <div id="emptyTitle" style="font-size:14px;font-weight:600;color:var(--text)">No listening dev services detected</div>
+        <div id="emptySub" style="font-size:12px">Start a local server (Vite, FastAPI, Postgres, Ollama…) or toggle All Listeners.</div>
+        <button class="btn btn-primary" id="btnShowSystem" data-i18n="action.showSystem">Show System Listeners</button>
+      </div>
+    </main>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title-row">
+        <div class="drawer-title">
+          <span class="tier-dot" id="dDot"></span>
+          <span id="dName">Service</span>
+          <span class="port-pill" id="dPort">:0</span>
+        </div>
+        <button class="btn btn-icon" id="btnCloseDrawer" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-actions" id="dActions"></div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/api/dev-topology/assets/topology.js"></script>
+  <script src="/api/dev-topology/assets/app.js"></script>
+</body>
+</html>
