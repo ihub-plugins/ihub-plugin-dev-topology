@@ -1,5 +1,5 @@
 {
-  "name": "开发拓扑 · Dev Topology",
+  "name": "开发拓扑",
   "description": "本地开发服务与端口拓扑图 — 实时发现监听进程、服务间调用链路、延迟探测与一键启停",
   "param.include_system": "传 1 同时显示 macOS 系统监听进程，默认仅显示开发服务",
   "param.refresh": "传 1 跳过缓存立即重新扫描本地端口与连接",

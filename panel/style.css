@@ -95,12 +95,8 @@ html, body {
 .brand-icon {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.18));
-  border: 1px solid var(--border-strong);
-  display: grid;
-  place-items: center;
-  color: var(--accent);
+  flex: none;
+  display: block;
 }
 
 .brand-title { font-size: 15px; font-weight: 600; letter-spacing: -0.25px; }

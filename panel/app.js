@@ -59,7 +59,7 @@
       emptySub: 'Start a local server (Vite, FastAPI, Postgres, Ollama…) or switch to All Listeners.',
     },
     'zh-CN': {
-      title: 'Dev Topology · 开发拓扑',
+      title: '开发拓扑',
       subtitle: '本地开发服务与端口实时架构图',
       'tier.all': '全部',
       'tier.gateway': '网关',
@@ -162,6 +162,7 @@
     document.documentElement.lang = state.lang;
     const dict = L();
     $('tTitle').textContent = dict.title;
+    document.title = dict.title;
     $('tSubtitle').textContent = dict.subtitle;
     $('searchInput').placeholder = dict.searchPlaceholder;
     document.querySelectorAll('[data-i18n]').forEach((el) => {
